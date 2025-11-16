@@ -1,0 +1,52 @@
+model Restaurant {
+id          String      @id @default(cuid())
+name        String  
+email       String      @unique
+plan        Plan        @default(BASIC)
+createAt    DateTime    @default(now())
+
+users       User[]
+products    Product[]
+orders      Order[]
+suppliers   Supplier[]
+}
+
+model Product {
+
+id              String   @id @default(cuid()) 
+name            String
+category        Category
+unit            String   // kg, unidades, litros
+currentStock    Float
+minStock        Float
+maxStock        Float
+avgDailyUsage   Float
+price           Float
+
+restaurant      Restaurant @relation(fields: [restaurantId], references: [id])
+restaurantId    String
+
+predictions     Prediction[]
+orderItems      OrderItem[]
+}
+
+model Prediction {
+
+id          String      @id @default(cuid())
+product     Product     @relation(fields: [productId], references: [id])
+productId   String  
+date        DateTime
+predicted   Float
+confidence  Float       // 0-1
+actual      Float?      //Se llena despues
+createAt    DateTime    @default(now())
+}
+
+enum Category {
+    VEGETALES
+    MEAT
+    DAIRY
+    BEVERAGES
+    SPICES
+    OTHER
+}
